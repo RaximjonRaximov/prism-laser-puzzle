@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔺</text></svg>" />
+  <title>Prism Laser — Light Puzzle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <!-- MENU -->
+  <section id="v-menu" class="view on">
+    <h1 class="logo">PRISM<span>LASER</span></h1>
+    <p class="tag">Bend light. Split beams. Mix colors.</p>
+    <div class="menu-grid">
+      <div class="panel wide">
+        <h3>Campaign</h3>
+        <div id="campaign" class="levels"></div>
+      </div>
+      <div class="panel">
+        <h3>Daily Puzzle</h3>
+        <p class="muted" id="daily-date"></p>
+        <button class="btn glow" id="btn-daily">▶ Play today's puzzle</button>
+        <h3 style="margin-top:22px">Endless</h3>
+        <div class="row"><button class="btn" data-rand="easy">Easy</button><button class="btn" data-rand="medium">Medium</button><button class="btn" data-rand="hard">Hard</button></div>
+        <h3 style="margin-top:22px">Create</h3>
+        <button class="btn" id="btn-editor">✎ Level editor</button>
+      </div>
+      <div class="panel">
+        <h3>Community levels</h3>
+        <div id="community" class="community"></div>
+      </div>
+    </div>
+    <p class="foot muted" id="stats"></p>
+  </section>
+
+  <!-- PLAY -->
+  <section id="v-play" class="view">
+    <div class="topbar">
+      <button class="btn ghost" data-menu>← Menu</button>
+      <div><div class="lv-name" id="lv-name"></div><div class="muted small" id="lv-hint"></div></div>
+      <div class="timer" id="timer">00:00</div>
+    </div>
+    <div class="play-wrap">
+      <div class="board-col">
+        <canvas id="board" width="880" height="620"></canvas>
+        <div class="tray">
+          <button class="tool on" data-tool="mirror"><span class="ico">⟋</span> Mirror <b id="inv-mirror">0</b></button>
+          <button class="tool" data-tool="splitter"><span class="ico">⋰</span> Splitter <b id="inv-splitter">0</b></button>
+          <button class="btn ghost" id="btn-reset">↺ Reset</button>
+        </div>
+        <p class="muted small center">Click an empty cell to place · click a piece to rotate · right-click to remove</p>
+      </div>
+      <aside class="side">
+        <div class="panel"><h3>Targets</h3><div id="targets"></div></div>
+        <div class="panel"><h3>Leaderboard</h3><ol id="board-list" class="lb"></ol></div>
+        <div class="panel legend"><h3>Color mixing</h3><div><i style="background:#ff3b5c"></i>+<i style="background:#3bff8a"></i>=<i style="background:#ffe53b"></i></div><div><i style="background:#ff3b5c"></i>+<i style="background:#3b8bff"></i>=<i style="background:#ff3bf5"></i></div><div><i style="background:#3bff8a"></i>+<i style="background:#3b8bff"></i>=<i style="background:#3bf5ff"></i></div><div><i style="background:#ff3b5c"></i>+<i style="background:#3bff8a"></i>+<i style="background:#3b8bff"></i>=<i style="background:#fff"></i></div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="v-editor" class="view">
+    <div class="topbar">
+      <button class="btn ghost" data-menu>← Menu</button>
+      <div class="lv-name">Level Editor</div>
+      <div class="row"><label class="small">W <input type="number" id="ed-w" min="3" max="16" value="9" /></label><label class="small">H <input type="number" id="ed-h" min="3" max="12" value="7" /></label></div>
+    </div>
+    <div class="play-wrap">
+      <div class="board-col">
+        <canvas id="ed-board" width="880" height="620"></canvas>
+        <div class="tray" id="ed-tools">
+          <button class="tool on" data-ed="wall">▇ Wall</button>
+          <button class="tool" data-ed="emitter">◉ Emitter</button>
+          <button class="tool" data-ed="target">◎ Target</button>
+          <button class="tool" data-ed="filter">▢ Filter</button>
+          <button class="tool sol" data-ed="mirror">⟋ Solution mirror</button>
+          <button class="tool sol" data-ed="splitter">⋰ Solution splitter</button>
+          <button class="tool" data-ed="erase">⌫ Erase</button>
+        </div>
+        <div class="tray" id="ed-colors"></div>
+        <p class="muted small center">Click to place · click again to rotate/turn · right-click to erase. Solution pieces become the player's inventory.</p>
+      </div>
+      <aside class="side">
+        <div class="panel">
+          <h3>Publish</h3>
+          <input id="ed-name" placeholder="Level name" maxlength="40" />
+          <input id="ed-author" placeholder="Your name" maxlength="20" />
+          <input id="ed-hint" placeholder="Hint (optional)" maxlength="120" />
+          <div id="ed-status" class="status"></div>
+          <button class="btn glow" id="ed-publish">Publish level</button>
+          <button class="btn ghost" id="ed-clear">Clear board</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="burst">✦</div>
+      <h2>Level complete!</h2>
+      <p id="win-text"></p>
+      <input id="win-name" placeholder="Your name for the leaderboard" maxlength="20" />
+      <div class="row center"><button class="btn glow" id="win-submit">Submit score</button><button class="btn" id="win-next">Next →</button></div>
+      <p id="win-result" class="muted"></p>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

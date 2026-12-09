@@ -1,0 +1,12 @@
+{
+  "name": "prism-laser-puzzle",
+  "version": "1.0.0",
+  "description": "Neon laser-optics puzzle game with mirrors, splitters, filters and RGB color mixing. Campaign, daily procedural puzzle, level editor and server-verified leaderboards.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "test": "node --test test/*.test.js" },
+  "keywords": ["puzzle", "game", "laser", "canvas", "procedural-generation", "express"],
+  "author": "Raximjon Raximov",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^4.19.2" }
+}
